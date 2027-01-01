@@ -91,6 +91,35 @@ provider and transport failures map to the hierarchy under `fmp.errors`, with
 `FmpError` as the base class. Bodies attached to errors are redacted before
 they reach Python.
 
+### Using with `returns`
+
+The SDK raises exceptions and does not depend on
+[`returns`](https://github.com/dry-python/returns). To handle failures as
+values instead, install it separately (`returns` 0.31.0 needs Python 3.11 or
+newer) and wrap the methods you call:
+
+```python
+from fmp import FmpClient, FmpError, FmpStatusError
+from returns.result import Failure, Success, safe
+
+client = FmpClient()
+get_quote = safe(exceptions=(FmpError,))(client.quote.short)
+
+match get_quote("AAPL"):
+    case Success(rows):
+        print(rows[0].symbol, rows[0].price)
+    case Failure(FmpStatusError() as error):
+        print(error.status, error.retry_after)
+    case Failure(error):
+        print(error.category)
+```
+
+Pass `exceptions=(FmpError,)` so that only SDK failures become a `Failure`; a
+bare `safe` also captures unrelated exceptions. `FmpClient()` itself is not
+wrapped here, so a missing key still raises `FmpConfigError`. For
+`AsyncFmpClient`, use `future_safe` from `returns.future` the same way;
+awaiting the wrapped call gives an `IOResult`.
+
 ## Closing a client
 
 `close()` releases the client's pooled HTTP connections. Use the client as a
