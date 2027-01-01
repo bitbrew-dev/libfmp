@@ -1,6 +1,6 @@
 # Release validation
 
-The Rust crate, the Python distribution, and the Go module share their version through `workspace.package.version`; `scripts/set-version.sh` writes it to `Cargo.toml`, `Cargo.lock`, and `sdk/go/version.go` on every release. The Python wheel must report distribution name `fmp-py-sdk`; its import package is `fmp` and its private extension is `fmp._native`.
+The Rust crate, the two Python distributions, and the Go module share their version through `workspace.package.version`; `scripts/set-version.sh` writes it to `Cargo.toml`, `Cargo.lock`, `sdk/go/version.go`, and `sdk/python-fp/pyproject.toml` on every release. The Python wheel must report distribution name `fmp-py-sdk`; its import package is `fmp` and its private extension is `fmp._native`.
 
 ## License
 
@@ -48,6 +48,12 @@ curl --fail-with-body https://pypi.org/pypi/fmp-py-sdk/json
 ```
 
 An exact package response means the name is registered. A not-found response indicates only current availability. Never include registry tokens or FMP credentials in validation commands, build logs, or documentation.
+
+## The fmp-py-fp package
+
+`fmp-py-sdk[fp]` installs `fmp-py-fp`, a pure-Python package built from `sdk/python-fp`. The `publish-pypi-fp` job uploads it after `publish-pypi`; a failure there does not block the SDK or the Go tag, but `fmp-py-sdk[fp]` cannot be installed until `fmp-py-fp` is on PyPI.
+
+Before its first release, a maintainer must add a [pending trusted publisher](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/) on PyPI for project `fmp-py-fp`, repository `bitbrew-dev/libfmp`, workflow `semantic-release.yml`, and environment `pypi`. A pending publisher does not reserve the name.
 
 ## Release notes checklist
 

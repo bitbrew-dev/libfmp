@@ -1,9 +1,10 @@
 #!/usr/bin/env sh
 # Set the workspace version in Cargo.toml, the workspace-member entries in
-# Cargo.lock, and the Go module's Version constant in sdk/go/version.go.
+# Cargo.lock, the Go module's Version constant in sdk/go/version.go, and the
+# [project] version in sdk/python-fp/pyproject.toml.
 # Invoked by semantic-release (@semantic-release/exec prepareCmd) so every
-# SDK tracks the release; all three files are committed by
-# @semantic-release/git (all three must be in its assets list).
+# SDK tracks the release; all four files are committed by
+# @semantic-release/git (all four must be in its assets list).
 #
 #   sh scripts/set-version.sh 1.5.1
 #
@@ -70,4 +71,21 @@ if ! grep -q "^const Version = \"$version\"\$" "$go_version_file"; then
     exit 1
 fi
 
-echo "set [workspace.package] version = $version in Cargo.toml, Cargo.lock, and $go_version_file"
+fp_project_file="sdk/python-fp/pyproject.toml"
+tmp4="$(mktemp)"
+awk -v v="$version" '
+  /^\[/            { in_project = ($0 == "[project]") }
+  in_project && !done && /^version[[:space:]]*=/ {
+      print "version = \"" v "\""
+      done = 1
+      next
+  }
+  { print }
+' "$fp_project_file" > "$tmp4"
+mv "$tmp4" "$fp_project_file"
+if ! grep -q "^version = \"$version\"\$" "$fp_project_file"; then
+    echo "set-version.sh: no [project] version line found in $fp_project_file" >&2
+    exit 1
+fi
+
+echo "set version = $version in Cargo.toml, Cargo.lock, $go_version_file, and $fp_project_file"

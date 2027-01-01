@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fmp-py-fp"
+# Rewritten by scripts/set-version.sh on every release.
+version = "1.5.0"
+requires-python = ">=3.10"
+description = "Typed Result values (Ok / Err) for fmp-py-sdk"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["finance", "market-data", "fmp", "result", "functional"]
+classifiers = [
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Typing :: Typed",
+]
+dependencies = ["fmp-py-sdk>=1.5"]
+
+[project.urls]
+Documentation = "https://github.com/bitbrew-dev/libfmp/blob/main/sdk/python-fp/README.md"
+Issues = "https://github.com/bitbrew-dev/libfmp/issues"
+Repository = "https://github.com/bitbrew-dev/libfmp"
+
+# 2.4 covers every field used here; newer versions can outpace the upload tools.
+[tool.hatch.build.targets.wheel]
+core-metadata-version = "2.4"
+packages = ["src/fmp_fp"]
+
+[tool.hatch.build.targets.sdist]
+core-metadata-version = "2.4"
+only-include = ["src/fmp_fp"]

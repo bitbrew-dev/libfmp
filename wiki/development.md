@@ -38,6 +38,14 @@ It pins the Go 1.27.1 toolchain and golangci-lint v2, then runs `gofmt`, `go vet
 `golangci-lint run`, `go test -race -count=1`, and every example under
 `sdk/go/examples/`, all with `CGO_ENABLED=0`.
 
+The `fmp-py-fp` tests run against an installed `fmp-py-sdk`, from a
+virtual environment that also has `pytest` and `mypy`:
+
+```sh
+pip install --no-deps ./sdk/python-fp
+pytest sdk/python-fp/tests
+```
+
 ## Registry and generators
 
 The Python namespaces, the Python models, and the Go module are generated
@@ -79,6 +87,7 @@ crates/fmp-py/                     pyo3 extension and the `fmp` package         
 crates/fmp-py-gen/                 registry_check, gen_models, gen_namespaces, gen_go
 crates/fmp-py-gen/registry/        one TOML file per domain: the endpoint registry
 sdk/go/                            pure Go module generated from the registry
+sdk/python-fp/                     pure-Python Ok / Err results, the `fp` extra  (on PyPI as fmp-py-fp)
 docs/                              ADRs, endpoint coverage, contract ambiguities, releasing
 scripts/                           release, coverage, and Go SDK gate scripts
 artifacts/documentations/outer.md  captured FMP documentation oracle              (git-ignored)

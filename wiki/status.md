@@ -13,9 +13,10 @@
 ## Versions and releases
 
 The Cargo workspace version in `Cargo.toml` is the single source of truth.
-The `libfmp` crate on crates.io, the `fmp-py-sdk` wheel on PyPI, and the Go
-module all carry that same version: `scripts/set-version.sh` writes it to
-`Cargo.toml`, `Cargo.lock`, and `sdk/go/version.go` on every release.
+The `libfmp` crate on crates.io, the `fmp-py-sdk` and `fmp-py-fp` packages on
+PyPI, and the Go module all carry that same version: `scripts/set-version.sh`
+writes it to `Cargo.toml`, `Cargo.lock`, `sdk/go/version.go`, and
+`sdk/python-fp/pyproject.toml` on every release.
 
 Releases are user-dispatched. `semantic-release` derives the version and the
 GitHub release notes from the conventional commit messages on `main`, then
@@ -46,6 +47,7 @@ How a breaking change maps to a major:
 |-----|--------|------------|
 | Rust | items reachable from the `libfmp` crate root: `Client`, `ClientBuilder`, endpoint functions, query and response types, `Error` and its categories | `#[doc(hidden)]` items, private modules, `Debug` output |
 | Python | names exported from `fmp` and its domain packages, as typed in the shipped `.pyi` stubs | `fmp._native`, `repr` output |
+| Python `fp` extra | names in `fmp_fp.__all__` | `repr` output |
 | Go | exported identifiers of `github.com/bitbrew-dev/libfmp/sdk/go` | unexported identifiers, `String()` output |
 
 In every SDK, error message text is not stable: match on the category

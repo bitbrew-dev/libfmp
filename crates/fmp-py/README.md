@@ -181,6 +181,10 @@ a past date is `0.0`), and `proxy_error` is the proxy's `X-Proxy-Error`
 reason, such as `"rate_limited"`. No other header (`Set-Cookie`,
 `Authorization`, ...) is ever stored, and none appears in `str(error)`.
 
+To get failures as `Ok` / `Err` values instead of exceptions, install the `fp`
+extra (`python -m pip install "fmp-py-sdk[fp]"`) and see the
+[fmp-py-fp README](https://github.com/bitbrew-dev/libfmp/blob/main/sdk/python-fp/README.md).
+
 ## Closing a client
 
 `close()` releases the client's pooled HTTP connections. Use the client as a
