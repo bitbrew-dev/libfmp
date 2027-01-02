@@ -26,6 +26,10 @@ classifiers = [
   "Typing :: Typed",
 ]
 
+[project.optional-dependencies]
+# Ok / Err results: the pure-Python package in sdk/python-fp.
+fp = ["fmp-py-fp>=1"]
+
 [project.urls]
 Documentation = "https://github.com/bitbrew-dev/libfmp/blob/main/crates/fmp-py/README.md"
 Issues = "https://github.com/bitbrew-dev/libfmp/issues"

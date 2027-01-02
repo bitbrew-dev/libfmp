@@ -127,6 +127,12 @@ jobs:
       - name: run the python tests
         run: pytest crates/fmp-py/tests -v
 
+      - name: install fmp-py-fp and run its tests
+        # --no-deps keeps the extension built above instead of the PyPI release.
+        run: |
+          pip install --no-cache-dir --no-deps ./sdk/python-fp
+          pytest sdk/python-fp/tests -v
+
   pr-labeler:
     name: pr labeler
     runs-on: ubuntu-latest

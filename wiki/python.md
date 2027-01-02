@@ -91,6 +91,50 @@ provider and transport failures map to the hierarchy under `fmp.errors`, with
 `FmpError` as the base class. Bodies attached to errors are redacted before
 they reach Python.
 
+### Errors as values
+
+The `fp` extra adds [`fmp-py-fp`](../sdk/python-fp/README.md), a small
+pure-Python package that returns failures as `Ok` / `Err` values instead of
+raising:
+
+```console
+python -m pip install "fmp-py-sdk[fp]"
+```
+
+```python
+from fmp import FmpClient, FmpStatusError
+from fmp_fp import Err, Ok, safe
+
+client = FmpClient()
+get_quote = safe(client.quote.short)
+
+match get_quote("AAPL"):
+    case Ok(rows):
+        print(rows[0].symbol, rows[0].price)
+    case Err(FmpStatusError() as error):
+        print(error.status, error.retry_after)
+    case Err(error):
+        print(error.category)
+```
+
+Only `FmpError` and its subclasses become an `Err`. `FmpClient()` itself is
+not wrapped here, so a missing key still raises `FmpConfigError`. Use
+`safe_async` with `AsyncFmpClient`.
+
+If you already use [`returns`](https://github.com/dry-python/returns), wrap
+the methods with its own decorators instead; the `fp` extra is not needed
+(`returns` 0.31.0 needs Python 3.11 or newer):
+
+```python
+from fmp import FmpClient, FmpError
+from returns.result import safe
+
+get_quote = safe(exceptions=(FmpError,))(FmpClient().quote.short)
+```
+
+For `AsyncFmpClient`, use `future_safe` from `returns.future` the same way;
+awaiting the wrapped call gives an `IOResult`.
+
 ## Closing a client
 
 `close()` releases the client's pooled HTTP connections. Use the client as a
